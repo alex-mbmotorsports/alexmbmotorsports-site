@@ -1,6 +1,51 @@
 const inventoryGrid = document.querySelector("#featured-vehicles");
 const inventoryStatus = document.querySelector("#inventory-status");
 
+function parseInventory(html) {
+  const sourceDocument = new DOMParser().parseFromString(html, "text/html");
+  const nextDataScript = sourceDocument.querySelector("#__NEXT_DATA__");
+
+  if (!nextDataScript?.textContent) {
+    throw new Error("Inventory data was not found in the source page.");
+  }
+
+  const nextData = JSON.parse(nextDataScript.textContent);
+  const rootQuery =
+    nextData?.props?.pageProps?.initialApolloState?.ROOT_QUERY || {};
+
+  const vehicleData = Object.entries(rootQuery).find(
+    ([key, value]) =>
+      key.startsWith("vehicleData(") && Array.isArray(value?.vehicles),
+  )?.[1];
+
+  if (!vehicleData?.vehicles?.length) {
+    throw new Error("The source page did not return any vehicles.");
+  }
+
+  return vehicleData.vehicles
+    .map((vehicle) => ({
+      vin: vehicle.vin,
+      year: vehicle.type?.year,
+      make: vehicle.type?.make,
+      model: vehicle.type?.model,
+      trim: vehicle.type?.trim || "",
+      bodyType: vehicle.bodyType || "",
+      mileage: Number.isFinite(vehicle.mileage) ? vehicle.mileage : null,
+      color: vehicle.exteriorColor || "",
+      image: vehicle.imageUrl
+        ? vehicle.imageUrl.replace(/\/344x258(?=$|\?)/, "/640x480")
+        : "",
+    }))
+    .filter(
+      (vehicle) =>
+        vehicle.vin &&
+        vehicle.year &&
+        vehicle.make &&
+        vehicle.model &&
+        vehicle.image,
+    );
+}
+
 function randomNumber() {
   if (window.crypto?.getRandomValues) {
     const value = new Uint32Array(1);
@@ -107,18 +152,18 @@ function showFallback() {
 
 async function loadInventory() {
   try {
-    const response = await fetch("/.netlify/functions/inventory", {
-      headers: { Accept: "application/json" },
+    const response = await fetch("/inventory-source", {
+      headers: { Accept: "text/html,application/xhtml+xml" },
     });
 
     if (!response.ok) {
       throw new Error(`Inventory request returned ${response.status}.`);
     }
 
-    const payload = await response.json();
+    const vehiclesFromSource = parseInventory(await response.text());
     const vehicles = Array.from(
       new Map(
-        (payload.vehicles || []).map((vehicle) => [vehicle.vin, vehicle]),
+        vehiclesFromSource.map((vehicle) => [vehicle.vin, vehicle]),
       ).values(),
     );
 

@@ -1,6 +1,17 @@
 [build]
   publish = "."
-  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/inventory-source"
+  to = "https://www.carfax.com/Reviews-MB-Motorsports-Asbury-Park-NJ_QJ7UXW1001"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/inventory-source"
+
+  [headers.values]
+    Cache-Control = "public, max-age=0, s-maxage=900, stale-while-revalidate=86400"
 
 [[headers]]
   for = "/*"
