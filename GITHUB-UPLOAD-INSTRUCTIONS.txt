@@ -1,11 +1,13 @@
-GOOGLE ADSENSE UPDATE — GITHUB UPLOAD
+FEATURED INVENTORY UPDATE — GITHUB UPLOAD
 
 1. Extract this ZIP file.
 2. Open https://github.com/alex-mbmotorsports/alexmbmotorsports-site
 3. Select Add file, then Upload files.
-4. Drag every file from this extracted folder into GitHub.
+4. Drag every file and folder from this extracted folder into GitHub.
+   Keep the netlify/functions/inventory.js folder structure exactly as provided.
 5. Choose Commit directly to the main branch and select Commit changes.
 
 Netlify should automatically publish the update after the GitHub commit.
-Then return to Google AdSense and select Verify.
 
+The homepage will then display four randomly selected current vehicles.
+The selection changes whenever the page is refreshed.
